@@ -18,6 +18,7 @@ setv(document.querySelector('input[type=date]'), p.iso.slice(0,10));
 setv(document.querySelector('input[type=time]'), p.iso.slice(11,16));
 let b; for(let i=0;i<120;i++){ b=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Schedule'); if(b && !b.disabled && !/Uploading|Checking|Processing/.test(document.body.innerText)) break; await sleep(1000);}
 const info=(document.body.innerText.match(/(Item \d+|Video|Photo) · [^\n]*/g)||[]).length;
-const ok = b && !b.disabled;
+const failed=/Failed to fetch|failed/i.test(document.body.innerText);
+const ok = b && !b.disabled && !failed && info >= (p.kind==='reel'?1:files.length);
 if(ok){ b.click(); for(let i=0;i<30 && location.pathname!=='/creator/schedule';i++) await sleep(500); }
-return JSON.stringify({N, ok, info, want:files.length, path:location.pathname});
+return JSON.stringify({N, ok, failed, info, want:files.length, path:location.pathname});
