@@ -1,0 +1,16 @@
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+for(let i=0;i<40 && ![...document.querySelectorAll('button')].some(b=>b.innerText.trim()==='List');i++) await sleep(250);
+[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='List').click(); await sleep(2500);
+const el=[...document.querySelectorAll('*')].filter(e=>e.children.length<12 && (e.innerText||'').startsWith(WHEN)).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+if(!el) return 'not found '+WHEN;
+el.scrollIntoView({block:'center'}); el.click();
+for(let i=0;i<40 && !document.querySelector('textarea[placeholder^="Write a caption"]');i++) await sleep(250);
+const ta=document.querySelector('textarea[placeholder^="Write a caption"]');
+const v=ta.value; const lines=v.split('\n'); const seen=[]; for(const t of lines[lines.length-1].split(' ')) if(!seen.includes(t)) seen.push(t);
+const nv=lines.slice(0,-1).concat([seen.join(' ')]).join('\n');
+if(nv===v) return JSON.stringify({WHEN, same:true, path:location.pathname});
+Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,nv); ta.dispatchEvent(new Event('input',{bubbles:true}));
+await sleep(600);
+[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Save changes').click();
+await sleep(2500);
+return JSON.stringify({WHEN, before:lines[lines.length-1], after:seen.join(' '), path:location.pathname});
